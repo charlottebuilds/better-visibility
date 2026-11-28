@@ -1,4 +1,6 @@
 import { AI_NOT_CONFIGURED, getAiModel } from "@/lib/ai-model.server";
+import { slugify, truncateWords } from "@/lib/deepl";
+import { DeepLError, deeplTranslate, hasDeepL } from "@/lib/deepl.server";
 import { Output, streamText } from "ai";
 import { z } from "zod";
 import type { Locale } from "./translate-html";
@@ -32,6 +34,7 @@ export async function generateTranslation(
   from: Locale,
   to: Locale,
 ): Promise<Translation> {
+  if (!process.env["LOVABLE_API_KEY"] && hasDeepL() && from === "de" && to !== "de") return viaDeepL(input, to);
   const model = getAiModel();
   if (!model) throw new TranslationError(AI_NOT_CONFIGURED);
   const result = streamText({
@@ -68,4 +71,22 @@ export async function generateTranslation(
   const parsed = TranslationSchema.safeParse(await result.output);
   if (!parsed.success) throw new TranslationError("Die KI-Antwort hatte ein ungültiges Format. Nichts wurde gespeichert.");
   return parsed.data;
+}
+
+const FIELDS = ["title", "excerpt", "meta_title", "meta_description", "cover_alt", "content"] as const;
+
+async function viaDeepL(input: Omit<Translation, "slug">, to: "en" | "es"): Promise<Translation> {
+  const filled = FIELDS.filter((f) => input[f].trim());
+  let res: string[];
+  try {
+    res = await deeplTranslate(filled.map((f) => ({ text: input[f], kind: f === "content" ? "html" : "plain" })), to);
+  } catch (e) {
+    throw new TranslationError(e instanceof DeepLError ? e.message : "Die DeepL-Übersetzung ist fehlgeschlagen.");
+  }
+  const out = Object.fromEntries(FIELDS.map((f) => [f, ""])) as Record<(typeof FIELDS)[number], string>;
+  filled.forEach((f, i) => (out[f] = res[i]!));
+  if (filled.some((f) => !out[f].trim())) throw new TranslationError("Die Übersetzung war unvollständig. Nichts wurde gespeichert.");
+  out.meta_title = truncateWords(out.meta_title, 60);
+  out.meta_description = truncateWords(out.meta_description, 155);
+  return { ...out, slug: slugify(out.title) };
 }

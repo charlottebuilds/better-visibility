@@ -1,4 +1,4 @@
-import { AI_NOT_CONFIGURED, getAiModel } from "@/lib/ai-model.server";
+import { getAiModel } from "@/lib/ai-model.server";
 import { streamText } from "ai";
 
 const INSTRUCTIONS = `Du bist eine erfahrene SEO- und GEO-Beraterin (Generative Engine Optimization für AI Overviews, ChatGPT, Perplexity).
@@ -13,7 +13,7 @@ Sei präzise, keine allgemeinen Floskeln.`;
 
 export async function generateSeoGeoTips(input: { text: string; keyword: string }) {
   const model = getAiModel();
-  if (!model) throw new Error(AI_NOT_CONFIGURED);
+  if (!model) throw new Error("Die KI-Optimierung ist auf der Live-Seite nicht verfügbar. Bitte in der Vorschau nutzen oder einen OpenAI-Schlüssel hinterlegen.");
   const prompt =
     (input.keyword ? `Fokus-Keyword: ${input.keyword}\n\n` : "") + `Blogbeitrag:\n${input.text}`;
   const result = streamText({

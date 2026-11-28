@@ -1,4 +1,5 @@
 import { AI_NOT_CONFIGURED, getAiModel } from "@/lib/ai-model.server";
+import { DeepLError, deeplTranslate, hasDeepL } from "@/lib/deepl.server";
 import { Output, streamText } from "ai";
 import { z } from "zod";
 
@@ -9,6 +10,17 @@ export class SiteTranslationError extends Error {}
 
 /** Translates German website copy; every input path must come back exactly once or nothing is returned. */
 export async function translateSiteTexts(items: { path: string; text: string }[], to: "en" | "es") {
+  if (!process.env["LOVABLE_API_KEY"] && hasDeepL()) {
+    let res: string[];
+    try {
+      res = await deeplTranslate(items.map((i) => ({ text: i.text, kind: "plain" })), to);
+    } catch (e) {
+      throw new SiteTranslationError(e instanceof DeepLError ? e.message : "Die DeepL-Übersetzung ist fehlgeschlagen.");
+    }
+    if (items.some((i, n) => i.text.trim() && !res[n]!.trim()))
+      throw new SiteTranslationError("Die Übersetzung war unvollständig. Nichts wurde gespeichert.");
+    return Object.fromEntries(items.map((i, n) => [i.path, res[n]!]));
+  }
   const model = getAiModel();
   if (!model) throw new SiteTranslationError(AI_NOT_CONFIGURED);
   const result = streamText({
