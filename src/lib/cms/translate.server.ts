@@ -1,4 +1,4 @@
-import { createOpenAI } from "@ai-sdk/openai";
+import { AI_NOT_CONFIGURED, getAiModel } from "@/lib/ai-model.server";
 import { Output, streamText } from "ai";
 import { z } from "zod";
 import type { Locale } from "./translate-html";
@@ -32,15 +32,10 @@ export async function generateTranslation(
   from: Locale,
   to: Locale,
 ): Promise<Translation> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new TranslationError("KI ist nicht konfiguriert.");
-  const provider = createOpenAI({
-    baseURL: "https://ai.gateway.lovable.dev/v1",
-    apiKey,
-    headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-  });
+  const model = getAiModel();
+  if (!model) throw new TranslationError(AI_NOT_CONFIGURED);
   const result = streamText({
-    model: provider.responses("openai/gpt-6-astra"),
+    model,
     instructions: instructions(from, to),
     messages: [{ role: "user", content: JSON.stringify(input) }],
     output: Output.object({ schema: TranslationSchema }),

@@ -1,4 +1,4 @@
-import { createOpenAI } from "@ai-sdk/openai";
+import { AI_NOT_CONFIGURED, getAiModel } from "@/lib/ai-model.server";
 import { streamText } from "ai";
 
 const INSTRUCTIONS = `Du bist eine erfahrene SEO- und GEO-Beraterin (Generative Engine Optimization für AI Overviews, ChatGPT, Perplexity).
@@ -12,17 +12,12 @@ Gliedere mit Markdown-Überschriften:
 Sei präzise, keine allgemeinen Floskeln.`;
 
 export async function generateSeoGeoTips(input: { text: string; keyword: string }) {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("KI ist nicht konfiguriert.");
-  const provider = createOpenAI({
-    baseURL: "https://ai.gateway.lovable.dev/v1",
-    apiKey,
-    headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-  });
+  const model = getAiModel();
+  if (!model) throw new Error(AI_NOT_CONFIGURED);
   const prompt =
     (input.keyword ? `Fokus-Keyword: ${input.keyword}\n\n` : "") + `Blogbeitrag:\n${input.text}`;
   const result = streamText({
-    model: provider.responses("openai/gpt-6-astra"),
+    model,
     instructions: INSTRUCTIONS,
     messages: [{ role: "user", content: prompt }],
     maxRetries: 0,

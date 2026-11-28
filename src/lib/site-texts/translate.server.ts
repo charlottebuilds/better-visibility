@@ -1,4 +1,4 @@
-import { createOpenAI } from "@ai-sdk/openai";
+import { AI_NOT_CONFIGURED, getAiModel } from "@/lib/ai-model.server";
 import { Output, streamText } from "ai";
 import { z } from "zod";
 
@@ -9,15 +9,10 @@ export class SiteTranslationError extends Error {}
 
 /** Translates German website copy; every input path must come back exactly once or nothing is returned. */
 export async function translateSiteTexts(items: { path: string; text: string }[], to: "en" | "es") {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new SiteTranslationError("KI ist nicht konfiguriert.");
-  const provider = createOpenAI({
-    baseURL: "https://ai.gateway.lovable.dev/v1",
-    apiKey,
-    headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-  });
+  const model = getAiModel();
+  if (!model) throw new SiteTranslationError(AI_NOT_CONFIGURED);
   const result = streamText({
-    model: provider.responses("openai/gpt-6-astra"),
+    model,
     instructions: `Du übersetzt Website-Texte einer persönlichen SEO- & GEO-Beraterin (Charlotte Götz, Ich-Form) von Deutsch nach ${LANG[to]}.
 Regeln: natürlich und überzeugend formulieren, nicht wörtlich; Fachbegriffe (SEO, GEO, E-E-A-T, AI Search …) und Marken (Better Visibility, Google, ChatGPT …) unverändert; Zahlen, Preise und Fakten unverändert (nur Trennzeichen anpassen); Zeilenumbrüche (\\n) beibehalten; nichts ergänzen oder weglassen.
 Gib jedes Element mit exakt demselben "path" zurück.`,
