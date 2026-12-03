@@ -4,10 +4,12 @@ import { langs, useI18n, localeParam } from "@/lib/i18n";
 import brandMark from "@/assets/brand-mark.png";
 import { Button } from "@/components/ui/button";
 import { openCookieSettings } from "@/lib/consent";
+import { anchors } from "@/lib/anchors";
 
 export function SiteHeader({ postTranslations }: { postTranslations?: Array<{ locale: string; slug: string }> } = {}) {
   const { t, lang } = useI18n();
   const lp = localeParam(lang);
+  const a = anchors(lang);
   // On articles, only languages with a published translation are offered and linked.
   const shownLangs = postTranslations ? langs.filter(l => postTranslations.some(p => p.locale === l)) : langs;
   return (
@@ -37,10 +39,10 @@ export function SiteHeader({ postTranslations }: { postTranslations?: Array<{ lo
           <span>better<span className="text-gradient">visibility</span></span>
         </Link>
         <nav aria-label={t.navigationLabel} className="order-3 col-span-2 grid grid-cols-4 items-center gap-1 text-center text-xs text-muted-foreground sm:text-sm lg:order-none lg:flex lg:gap-5">
-          <Link to="/{-$locale}/" params={{ locale: lp }} hash="leistungen" className="site-nav-link py-2">{t.nav.services}</Link>
-          <Link to="/{-$locale}/" params={{ locale: lp }} hash="referenzen" className="site-nav-link py-2">{t.nav.stories}</Link>
-          <Link to="/{-$locale}/" params={{ locale: lp }} hash="ueber-mich" className="site-nav-link py-2">{t.nav.about}</Link>
-          {PUBLIC_CMS_ENABLED ? <Link to="/{-$locale}/blog/" params={{ locale: lp }} className="site-nav-link py-2">{t.nav.blog}</Link> : <Link to="/{-$locale}/" params={{ locale: lp }} hash="kontakt" className="site-nav-link py-2">{t.nav.contact}</Link>}
+          <Link to="/{-$locale}/" params={{ locale: lp }} hash={a.services} className="site-nav-link py-2">{t.nav.services}</Link>
+          <Link to="/{-$locale}/" params={{ locale: lp }} hash={a.stories} className="site-nav-link py-2">{t.nav.stories}</Link>
+          <Link to="/{-$locale}/" params={{ locale: lp }} hash={a.about} className="site-nav-link py-2">{t.nav.about}</Link>
+          {PUBLIC_CMS_ENABLED ? <Link to="/{-$locale}/blog/" params={{ locale: lp }} className="site-nav-link py-2">{t.nav.blog}</Link> : <Link to="/{-$locale}/" params={{ locale: lp }} hash={a.contact} className="site-nav-link py-2">{t.nav.contact}</Link>}
         </nav>
         <div className="flex items-center gap-3">
           <nav aria-label={t.blogPage.switchLabel} className="flex items-center text-xs font-medium tracking-widest">
@@ -60,7 +62,7 @@ export function SiteHeader({ postTranslations }: { postTranslations?: Array<{ lo
             ))}
           </nav>
           <Button asChild className="cta-hover hidden rounded-full bg-gradient-brand px-4 py-2 font-semibold text-primary-foreground xl:inline-flex">
-          <Link to="/{-$locale}/" params={{ locale: lp }} hash="kontakt">
+          <Link to="/{-$locale}/" params={{ locale: lp }} hash={a.contact}>
             {t.nav.contact}
           </Link>
           </Button>

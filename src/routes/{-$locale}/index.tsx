@@ -11,6 +11,7 @@ import { getWebsiteBlog } from "@/lib/cms/website-data";
 import { PUBLIC_CMS_ENABLED } from "@/lib/public-site";
 import { mediaUrl } from "@/lib/cms/types";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
+import { anchors, legacyAnchor, type AnchorKey } from "@/lib/anchors";
 import { useI18n, getDict, langFromParam, isValidLocaleParam, seoLinks, localeParam, SITE_URL } from "@/lib/i18n";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { BookingDialog, CONTACT_EMAIL, contactMailto, packageMailto, whatsappLink } from "@/components/ContactActions";
@@ -58,6 +59,8 @@ function Index() {
   const currency = useCurrency();
   const rates = useRates();
   const lp = localeParam(lang);
+  const a = anchors(lang);
+  const legacy = (k: AnchorKey) => { const id = legacyAnchor(lang, k); return id ? <span id={id} aria-hidden className="block" /> : null; };
   const cs = t.caseStudy;
   const accentRef = useRef<HTMLSpanElement>(null);
   const heroParallaxRef = useRef<HTMLDivElement>(null);
@@ -118,12 +121,12 @@ function Index() {
           <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">{t.hero.p}</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <BookingDialog className="cta-hover rounded-full bg-gradient-brand px-6 py-3 font-semibold text-primary-foreground glow">{t.hero.cta}</BookingDialog>
-            <a href="#leistungen" className="cta-hover rounded-full border border-border bg-background/40 px-6 py-3 font-semibold backdrop-blur hover:border-accent hover:bg-secondary">{t.nav.services}</a>
+            <a href={`#${a.services}`} className="cta-hover rounded-full border border-border bg-background/40 px-6 py-3 font-semibold backdrop-blur hover:border-accent hover:bg-secondary">{t.nav.services}</a>
           </div>
         </div>
       </section>
 
-      <section id="leistungen" className="mx-auto max-w-6xl px-6 py-20">
+      <section id={a.services} className="mx-auto max-w-6xl px-6 py-20">{legacy("services")}
         <h2 className="text-4xl font-bold">{t.nav.services}</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">{t.servicesIntro}</p>
         <div className="mt-10 grid gap-5 md:grid-cols-2">
@@ -138,7 +141,7 @@ function Index() {
             </div>
           ))}
         </div>
-        <div id="pakete" className="mt-20">
+        <div id={a.packages} className="mt-20">{legacy("packages")}
           <h3 className="text-3xl font-bold">{t.packagesTitle}</h3>
           <p className="mt-3 text-muted-foreground">{t.packagesSub}</p>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -186,7 +189,7 @@ function Index() {
       </section>
 
 
-      <section id="referenzen" className="mx-auto max-w-6xl px-6 py-20">
+      <section id={a.stories} className="mx-auto max-w-6xl px-6 py-20">{legacy("stories")}
         <h2 className="text-4xl font-bold">{t.storiesTitle}</h2>
 
         {cases.map((c, ci) => (
@@ -246,7 +249,7 @@ function Index() {
 
       </section>
 
-      <section id="ueber-mich" className="about-section relative overflow-hidden py-24">
+      <section id={a.about} className="about-section relative overflow-hidden py-24">{legacy("about")}
         <img src={portrait} alt="" aria-hidden="true" width={1024} height={1024} className="about-watermark pointer-events-none absolute -right-16 top-0 w-80 max-w-none select-none opacity-25 md:-right-10 md:top-1/2 md:w-[52rem] md:-translate-y-1/2 md:opacity-30" />
         <div className="relative mx-auto max-w-6xl px-6">
           <div className="min-w-0">
@@ -319,7 +322,7 @@ function Index() {
         </div>
       </section>}
 
-      <section id="kontakt" className="mx-auto max-w-6xl px-6 py-20">
+      <section id={a.contact} className="mx-auto max-w-6xl px-6 py-20">{legacy("contact")}
         <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground md:p-12">
           <div className="text-center">
             <h2 className="text-4xl font-bold md:text-5xl">{t.contactTitle}</h2>

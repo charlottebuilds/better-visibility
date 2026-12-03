@@ -2,6 +2,7 @@ import { mediaUrl, type PublicPost } from "@/lib/cms/types";
 import { cmsText } from "@/locales/cms";
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "@tanstack/react-router";
+import { anchors } from "@/lib/anchors";
 import { enhanceArticle, readingMinutes, wordCount } from "@/lib/cms/article-seo";
 import { BUSINESS } from "@/lib/schema";
 import { getDict } from "@/lib/i18n";
@@ -88,7 +89,7 @@ export function Article({
             <p className="mt-2 text-sm text-muted-foreground">{getDict(lang).blogPage.authorBio}</p>
             <div className="mt-3 flex flex-wrap gap-4 text-sm">
               <a href={BUSINESS.linkedin} target="_blank" rel="noopener noreferrer me" className="text-accent hover:underline">LinkedIn</a>
-              <Link to="/{-$locale}/" params={{ locale: lang === "de" ? undefined : lang }} hash="kontakt" className="text-accent hover:underline">{text.contact}</Link>
+              <Link to="/{-$locale}/" params={{ locale: lang === "de" ? undefined : lang }} hash={anchors(lang).contact} className="text-accent hover:underline">{text.contact}</Link>
             </div>
           </div>
         </aside>
