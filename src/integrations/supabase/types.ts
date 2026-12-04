@@ -20,21 +20,34 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          name_en: string
+          name_es: string
           slug: string
+          slug_en: string
+          slug_es: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
           id?: string
           name: string
+          name_en?: string
+          name_es?: string
           slug: string
+          slug_en?: string
+          slug_es?: string
         }
         Update: {
           active?: boolean
           created_at?: string
           id?: string
           name?: string
+          name_en?: string
+          name_es?: string
           slug?: string
+          slug_en?: string
+          slug_es?: string
         }
         Relationships: []
       }
@@ -45,6 +58,7 @@ export type Database = {
           id: string
           path: string
         }
+        ComputedFields: never
         Insert: {
           alt?: string
           created_at?: string
@@ -64,6 +78,7 @@ export type Database = {
           category_id: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           post_id: string
@@ -116,6 +131,7 @@ export type Database = {
           translation_group: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           author?: string
           canonical_url?: string
@@ -176,6 +192,7 @@ export type Database = {
           old_slug: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           locale: string
           old_slug: string
@@ -201,19 +218,20 @@ export type Database = {
           created_at: string
           id: string
           post_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           post_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
         }
         Update: {
           created_at?: string
           id?: string
           post_id?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -230,19 +248,20 @@ export type Database = {
           avatar_path: string | null
           display_name: string
           id: string
-          preferences: Json
+          preferences: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           display_name?: string
           id: string
-          preferences?: Json
+          preferences?: NonNullable<Json>
         }
         Update: {
           avatar_path?: string | null
           display_name?: string
           id?: string
-          preferences?: Json
+          preferences?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -253,6 +272,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           locale: string
           path: string
@@ -273,6 +293,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           permissions?: string[]
           role?: string
@@ -305,8 +326,8 @@ export type Database = {
         Returns: string
       }
       cms_can: { Args: { p_area: string }; Returns: boolean }
-      cms_is_admin: { Args: never; Returns: boolean }
-      cms_is_member: { Args: never; Returns: boolean }
+      cms_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      cms_is_member: { Args: Record<PropertyKey, never>; Returns: boolean }
       cms_public_media: { Args: { p_path: string }; Returns: boolean }
       cms_public_posts: { Args: { p_locale?: string }; Returns: Json[] }
       cms_public_redirect: {

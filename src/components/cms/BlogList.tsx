@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Search, ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { mediaUrl, type PublicPost, type Category } from "@/lib/cms/types";
+import { mediaUrl, categoryName, type PublicPost, type Category } from "@/lib/cms/types";
 import { cmsText } from "@/locales/cms";
 export function BlogList({ posts, categories }: { posts: PublicPost[]; categories: Category[] }) {
   const { lang } = useI18n();
@@ -52,7 +52,7 @@ export function BlogList({ posts, categories }: { posts: PublicPost[]; categorie
           <option value="">{t.all}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}
+              {categoryName(c, lang)}
             </option>
           ))}
         </select>
@@ -95,7 +95,7 @@ export function BlogList({ posts, categories }: { posts: PublicPost[]; categorie
                 <p className="text-xs text-accent">
                   {categories
                     .filter((c) => p.category_ids.includes(c.id))
-                    .map((c) => c.name)
+                    .map((c) => categoryName(c, lang))
                     .join(" · ")}
                 </p>
                 <h2 className="mt-2 break-words text-xl font-bold">{p.title}</h2>

@@ -66,3 +66,12 @@ export function publicationDates(
     updated_at: post.published_snapshot ? (post.updated_at ?? now) : post.updated_at,
   };
 }
+
+/** Category label for a locale; empty translations fall back to the German name. */
+export function categoryName(
+  c: { name: string; name_en?: string | null; name_es?: string | null },
+  locale: string,
+): string {
+  const v = locale === "en" ? c.name_en : locale === "es" ? c.name_es : "";
+  return v?.trim() || c.name;
+}

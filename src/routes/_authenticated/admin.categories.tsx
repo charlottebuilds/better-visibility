@@ -73,6 +73,10 @@ function Categories() {
                 .update({
                   name: String(fields.get("name")),
                   slug: String(fields.get("slug")),
+                  name_en: String(fields.get("name_en") ?? "").trim(),
+                  slug_en: slugify(String(fields.get("slug_en") || fields.get("name_en") || "")),
+                  name_es: String(fields.get("name_es") ?? "").trim(),
+                  slug_es: slugify(String(fields.get("slug_es") || fields.get("name_es") || "")),
                   active: fields.get("active") === "on",
                 })
                 .eq("id", c.id);
@@ -98,6 +102,26 @@ function Categories() {
               required
               className="cms-input"
             />
+            {(["en", "es"] as const).map((l) => (
+              <div key={l} className="flex w-full flex-wrap items-center gap-3">
+                <span className="w-8 text-xs font-semibold uppercase text-muted-foreground">{l}</span>
+                <input
+                  aria-label={`Name ${l.toUpperCase()} ${c.name}`}
+                  name={`name_${l}`}
+                  defaultValue={c[`name_${l}`]}
+                  placeholder={`Name (${l.toUpperCase()}) – leer = Deutsch`}
+                  className="cms-input"
+                />
+                <input
+                  aria-label={`URL ${l.toUpperCase()} ${c.name}`}
+                  name={`slug_${l}`}
+                  defaultValue={c[`slug_${l}`]}
+                  placeholder="wird aus dem Namen erzeugt"
+                  pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                  className="cms-input"
+                />
+              </div>
+            ))}
             <label className="flex gap-2 text-sm">
               <input name="active" type="checkbox" defaultChecked={c.active} />
               Aktiv

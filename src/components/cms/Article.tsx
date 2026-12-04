@@ -1,4 +1,4 @@
-import { mediaUrl, type PublicPost } from "@/lib/cms/types";
+import { mediaUrl, categoryName, type PublicPost } from "@/lib/cms/types";
 import { cmsText } from "@/locales/cms";
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "@tanstack/react-router";
@@ -15,7 +15,7 @@ export function Article({
   related = [],
 }: {
   post: PublicPost;
-  categories?: { id: string; name: string }[];
+  categories?: { id: string; name: string; name_en?: string | null; name_es?: string | null }[];
   previewImage?: string;
   related?: PublicPost[];
 }) {
@@ -44,7 +44,7 @@ export function Article({
         {categories
           .filter((c) => post.category_ids.includes(c.id))
           .map((c) => (
-            <span key={c.id}>{c.name}</span>
+            <span key={c.id}>{categoryName(c, post.locale)}</span>
           ))}
       </div>
       <h1 className="break-words text-4xl font-bold leading-tight md:text-5xl">{post.title}</h1>
