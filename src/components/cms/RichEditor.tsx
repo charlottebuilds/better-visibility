@@ -4,7 +4,8 @@ import TextAlign from "@tiptap/extension-text-align";
 import { Table, TableRow, TableHeader, TableCell } from "@tiptap/extension-table";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
-import { Node, mergeAttributes } from "@tiptap/core";
+import { Node, Extension, mergeAttributes, type Editor } from "@tiptap/core";
+import { TextSelection } from "@tiptap/pm/state";
 import { useEffect, useState, useRef } from "react";
 import {
   Bold,
@@ -26,6 +27,7 @@ import {
   ListChecks,
   HelpCircle,
   BookMarked,
+  MessageSquarePlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { uploadImage } from "@/lib/cms/browser";
@@ -51,8 +53,63 @@ const blockNode = (name: string, type: string) =>
     renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-type": type }), 0],
   });
 const Takeaways = blockNode("takeaways", "takeaways");
-const FaqBlock = blockNode("faqBlock", "faq");
+export const FaqBlock = blockNode("faqBlock", "faq");
 const Sources = blockNode("sources", "sources");
+/** Inserts a new, pre-selected question (H3) plus empty answer right after `pos`. */
+export function insertFaqQuestion(editor: Editor, pos: number) {
+  const { schema, tr } = editor.state;
+  const question = schema.nodes["heading"]!.create({ level: 3 }, schema.text("Deine Frage?"));
+  const answer = schema.nodes["paragraph"]!.create();
+  tr.insert(pos, [question, answer]);
+  tr.setSelection(TextSelection.create(tr.doc, pos + 1, pos + 1 + question.content.size));
+  editor.view.dispatch(tr.scrollIntoView());
+  editor.view.focus();
+  return true;
+}
+/** Enter workflow inside the FAQ block: question → answer → next question; empty question exits. */
+export const FaqKeys = Extension.create({
+  name: "faqKeys",
+  addKeyboardShortcuts() {
+    return {
+      Enter: ({ editor }) => {
+        const { $from, empty } = editor.state.selection;
+        if (!empty || $from.depth < 2) return false;
+        const block = $from.node($from.depth - 1);
+        if (block.type.name !== "faqBlock") return false;
+        const node = $from.parent;
+        const index = $from.index($from.depth - 1);
+        const after = $from.after();
+        const next = index + 1 < block.childCount ? block.child(index + 1) : null;
+        if (node.type.name === "heading" && node.attrs["level"] === 3) {
+          if (node.content.size === 0) {
+            // Leave the block: drop the empty question (+ empty answer) and continue below.
+            const { schema, tr } = editor.state;
+            const end = next && next.type.name === "paragraph" && next.content.size === 0 ? after + next.nodeSize : after;
+            const blockEnd = $from.after($from.depth - 1);
+            if (block.childCount <= (end > after ? 2 : 1)) return false;
+            tr.insert(blockEnd, schema.nodes["paragraph"]!.create());
+            tr.delete($from.before(), end);
+            tr.setSelection(TextSelection.create(tr.doc, blockEnd - (end - $from.before()) + 1));
+            editor.view.dispatch(tr.scrollIntoView());
+            return true;
+          }
+          if ($from.parentOffset !== node.content.size) return false;
+          if (next && next.type.name === "paragraph") {
+            const tr = editor.state.tr.setSelection(TextSelection.create(editor.state.doc, after + 1 + next.content.size));
+            editor.view.dispatch(tr.scrollIntoView());
+            return true;
+          }
+          return editor.chain().insertContentAt(after, { type: "paragraph" }).setTextSelection(after + 1).run();
+        }
+        if (node.type.name === "paragraph" && node.content.size > 0 && $from.parentOffset === node.content.size) {
+          const lastAnswer = !next || (next.type.name === "heading" && next.attrs["level"] === 3);
+          if (lastAnswer) return insertFaqQuestion(editor, after);
+        }
+        return false;
+      },
+    };
+  },
+});
 const Figure = Node.create({
   name: "figure",
   group: "block",
@@ -121,6 +178,7 @@ export function RichEditor({
       Takeaways,
       FaqBlock,
       Sources,
+      FaqKeys,
       Placeholder.configure({ placeholder: "Hier beginnt dein Beitrag …" }),
     ],
     content,
@@ -280,12 +338,24 @@ export function RichEditor({
           ],
         }).run(),
     },
+    ...(editor.isActive("faqBlock")
+      ? [{
+          label: "Frage hinzufügen",
+          icon: MessageSquarePlus,
+          run: () => {
+            const { $from } = editor.state.selection;
+            for (let d = $from.depth; d > 0; d--)
+              if ($from.node(d).type.name === "faqBlock") return void insertFaqQuestion(editor, $from.end(d));
+          },
+        }]
+      : []),
     { label: "Rückgängig", icon: Undo2, run: () => editor.chain().focus().undo().run() },
     { label: "Wiederholen", icon: Redo2, run: () => editor.chain().focus().redo().run() },
   ];
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b border-border bg-card p-2">
+    <div className="rounded-lg border border-border bg-card">
+      <div className="sticky top-0 z-20 rounded-t-lg border-b border-border bg-card shadow-md shadow-black/20">
+      <div className="flex flex-wrap items-center gap-1 p-2">
         <select
           aria-label="Textformat"
           className="cms-input max-w-44 text-xs"
@@ -331,7 +401,7 @@ export function RichEditor({
         ))}
       </div>
       {editor.isActive("table") && (
-        <div className="flex flex-wrap gap-1 border-b border-border p-2">
+        <div className="flex flex-wrap gap-1 border-t border-border p-2">
           {[
             ["Zeile +", () => editor.chain().focus().addRowAfter().run()],
             ["Zeile −", () => editor.chain().focus().deleteRow().run()],
@@ -354,6 +424,7 @@ export function RichEditor({
           ))}
         </div>
       )}
+      </div>
       {editor.isActive("image") && (
         <Button
           type="button"
